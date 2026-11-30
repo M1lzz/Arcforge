@@ -2,20 +2,33 @@
 
 Electron-based desktop browser for Windows x64.
 
-## Run locally
+## Download and install (Windows)
+
+1. Open the repository's [Actions](https://github.com/M1lzz/Arcforge/actions) page.
+2. Select the latest successful **Build Arcforge Windows installer** workflow run (green check mark).
+3. Scroll to **Artifacts** and download **Arcforge-Windows-Installer**.
+4. Open the downloaded ZIP archive and extract `Arcforge-Setup-16.0.0-x64.exe`.
+5. Run the EXE and follow the installation wizard. Choose an installation folder if prompted.
+6. Launch **Arcforge** from the desktop shortcut or Start menu.
+
+**Windows security notice:** this installer is currently unsigned. Windows SmartScreen may show a warning. Only continue if you downloaded the installer from this official repository and are comfortable running unsigned software. Do not disable Windows security globally.
+
+## Build from source
+
+Requirements: Windows x64, Node.js 22 or later, and npm.
 
 ```bash
 npm install
 npm start
 ```
 
-## Build Windows installer
+To create the Windows installer locally:
 
 ```bash
 npm run dist
 ```
 
-The installer is generated in `release/` as an NSIS `.exe` package. A GitHub Actions workflow also builds it on pushes to `main` and on manual dispatch.
+The installer is generated in `release/` as an NSIS `.exe` package. GitHub Actions also builds it on pushes to `main` and on manual workflow dispatch. The generated artifact is named **Arcforge-Windows-Installer**.
 
 ## Features
 
