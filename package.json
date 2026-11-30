@@ -51,7 +51,13 @@
       "shortcutName": "Arcforge",
       "uninstallDisplayName": "Arcforge Browser 16.0",
       "deleteAppDataOnUninstall": false,
-      "runAfterFinish": true
+      "runAfterFinish": true,
+      "include": "build/installer.nsh",
+      "language": "1049",
+      "installerLanguages": [
+        "ru_RU"
+      ],
+      "displayLanguageSelector": false
     },
     "publish": null
   }
