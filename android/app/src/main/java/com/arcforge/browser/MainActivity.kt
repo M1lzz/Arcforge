@@ -95,9 +95,9 @@ class MainActivity : Activity() {
             setPadding(5, 7, 5, 7); setBackgroundColor(Color.WHITE)
             elevation = 8f
         }
-        listOf(
+        listOf<Pair<String, () -> Unit>>(
             "‹" to { goBack() }, "›" to { current()?.goForward(); Unit },
-            "↻" to { current()?.reload() }, "⌂" to { showHome() },
+            "↻" to { current()?.reload(); Unit }, "⌂" to { showHome() },
             "☆" to { saveBookmark() }, "♫" to { openSpotify() }
         ).forEach { (label, action) ->
             bottom.addView(button(label, action), LinearLayout.LayoutParams(0, 48, 1f).apply { setMargins(3, 0, 3, 0) })
