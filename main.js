@@ -16,6 +16,8 @@ function normalizeDomain(value){const raw=String(value||'').trim().toLowerCase()
 const getHost = value => { try { return new URL(value).hostname.toLowerCase(); } catch { return ''; } };
 const siteKey = host => { const parts=host.split('.').filter(Boolean); return parts.length>2?parts.slice(-2).join('.'):host; };
 const isThirdParty = (target, source) => { const a=getHost(target), b=getHost(source); if(!a||!b) return false; return siteKey(a)!==siteKey(b); };
+const isGoogleAuthHost = value => { const h=getHost(value); return h==='accounts.google.com'||h.endsWith('.accounts.google.com')||h==='oauth2.googleapis.com'||h.endsWith('.googleapis.com'); };
+const shouldProtectThirdPartyCookies = (target, source) => isThirdParty(target,source)&&!isGoogleAuthHost(target)&&!isGoogleAuthHost(source);
 const blockedHosts=['doubleclick.net','googlesyndication.com','googleadservices.com','adservice.google.com','adnxs.com','adsrvr.org','scorecardresearch.com','taboola.com','outbrain.com','hotjar.com','clarity.ms','analytics.google.com','connect.facebook.net','facebook.com/tr','bat.bing.com','clarity.ms','segment.io','api.segment.io','mixpanel.com','api.mixpanel.com','amplitude.com','api.amplitude.com','fullstory.com','contentsquare.net','quantserve.com','quantcount.com','criteo.com','criteo.net',' pubmatic.com'.trim(),'openx.net','rubiconproject.com',' casalemedia.com'.trim(),'teads.tv',' branch.io'.trim(),'appsflyer.com','adjust.com','kochava.com','branch.io','newrelic.com','nr-data.net','hotjar.io','mouseflow.com','luckyorange.com','inspectlet.com','smartlook.com','heap.io','heapanalytics.com','optimizely.com','crazyegg.com','everesttech.net','demdex.net','bluekai.com','rlcdn.com','bidswitch.net','33across.com','yieldmo.com','adform.net','serving-sys.com','zemanta.com','mgid.com','revcontent.com'];
 const isWebUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:';}catch{return false;}};
 function installPermissionPrompts(ses){
@@ -37,14 +39,14 @@ function installRequestFilter(ses){
  ses.webRequest.onBeforeSendHeaders({urls:['<all_urls>']},(d,cb)=>{
   const headers={...d.requestHeaders};
   if(privacySignalsEnabled){headers.DNT='1';headers['Sec-GPC']='1';}
-  if(thirdPartyCookieProtection && isThirdParty(d.url,d.initiator||d.referrer||'')){
+  if(thirdPartyCookieProtection && shouldProtectThirdPartyCookies(d.url,d.initiator||d.referrer||'')){
    for(const key of Object.keys(headers)) if(key.toLowerCase()==='cookie') delete headers[key];
   }
   cb({requestHeaders:headers});
  });
  ses.webRequest.onHeadersReceived({urls:['<all_urls>']},(d,cb)=>{
   const headers={...d.responseHeaders};
-  if(thirdPartyCookieProtection && isThirdParty(d.url,d.initiator||d.referrer||'')){
+  if(thirdPartyCookieProtection && shouldProtectThirdPartyCookies(d.url,d.initiator||d.referrer||'')){
    for(const key of Object.keys(headers)) if(key.toLowerCase()==='set-cookie') delete headers[key];
   }
   cb({responseHeaders:headers});
