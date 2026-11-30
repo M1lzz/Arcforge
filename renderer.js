@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id);let tabs=[],active=0,engine='https://www.google.com/search?q=';const browser=$('browser');
+const $=id=>document.getElementById(id);let tabs=[],active=0,engine='https://duckduckgo.com/?q=';const browser=$('browser');
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function urlFor(v){v=v.trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(/^[\w.-]+\.[a-z]{2,}/i.test(v)&&!v.includes(' '))return'https://'+v;return engine+encodeURIComponent(v)}
 function renderTabs(){const root=$('tabList');root.replaceChildren();tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.title||'Новая вкладка';b.className=i===active?'active':'';b.onclick=()=>activate(i);root.append(b)})}
