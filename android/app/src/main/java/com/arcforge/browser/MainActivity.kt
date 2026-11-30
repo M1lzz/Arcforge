@@ -1,6 +1,7 @@
 package com.arcforge.browser
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.graphics.Color
 import android.graphics.Typeface
@@ -134,6 +135,10 @@ class MainActivity : Activity() {
             }
         }
         webChromeClient = WebChromeClient()
+        addJavascriptInterface(object {
+            @JavascriptInterface fun open(url: String) { runOnUiThread { navigate(url) } }
+            @JavascriptInterface fun search(query: String) { runOnUiThread { navigate(query) } }
+        }, "AndroidBridge")
         setDownloadListener { url, _, contentDisposition, mimeType, _ ->
             val request = android.app.DownloadManager.Request(Uri.parse(url))
                 .setMimeType(mimeType)
@@ -214,7 +219,6 @@ class MainActivity : Activity() {
         </script></html>
     """
 
-    @JavascriptInterface private fun unused() {}
 
     private fun goBack() {
         val web = current() ?: return
