@@ -1,5 +1,5 @@
 const {app,BrowserWindow,ipcMain,dialog,session,Menu,shell,safeStorage}=require('electron');
-const path=require('node:path'),fs=require('node:fs');let win;
+const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url');let win;
 let browserSession;
 let trackerBlockingEnabled=true;
 let thirdPartyCookieProtection=true;
