@@ -1,7 +1,56 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arcforge</title><link rel="stylesheet" href="styles.css"></head>
-<body><header><div class="brand">◈ ARCFORGE</div><div class="tabs" id="tabList"></div><button id="newTab">＋</button></header>
-<nav><button id="back">←</button><button id="forward">→</button><button id="reload">↻</button><input id="address" placeholder="Введите адрес или поисковый запрос"><button id="go">Перейти</button><button id="home">⌂</button><button id="privacy">Защита</button><button id="settings">⚙</button></nav>
-<main><section id="homePage"><h1>Добро пожаловать в Arcforge</h1><p>Быстрый браузер с настройками приватности.</p><div class="quick"><button data-url="https://www.google.com">Google</button><button data-url="https://www.wikipedia.org">Wikipedia</button><button data-url="https://www.youtube.com">YouTube</button></div></section><webview id="browser" partition="persist:arcforge" src="about:blank" allowpopups></webview>
-<section id="privacyPage" class="panel hidden"><h2>Защита и приватность</h2><label><input id="trackerBlocking" type="checkbox" checked> Блокировка известных трекеров</label><label><input id="thirdPartyCookies" type="checkbox" checked> Ограничивать сторонние cookies</label><label><input id="privacySignals" type="checkbox" checked> Отправлять сигналы Do Not Track и Global Privacy Control</label><label><input id="clearOnExit" type="checkbox"> Очищать cookies, хранилища и кэш при выходе</label><button id="clearData">Очистить данные сейчас</button><p id="privacyStatus"></p></section>
-<section id="settingsPage" class="panel hidden"><h2>Настройки</h2><label>Поисковик <select id="searchEngine"><option value="https://www.google.com/search?q=">Google</option><option value="https://www.bing.com/search?q=">Bing</option><option value="https://duckduckgo.com/?q=">DuckDuckGo</option></select></label><button id="loadExtension">Загрузить расширение</button><h3>Подписка VPN</h3><input id="vpnKey" type="password" placeholder="Ссылка или ключ подписки"><button id="saveVpn">Сохранить зашифрованно</button><button id="clearVpn">Удалить ключ</button><p id="vpnStatus"></p></section></main><div id="toast"></div><script src="renderer.js"></script></body></html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131d"><title>Arcforge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">A</span><span>arcforge</span><span class="brand-version">BROWSER</span></div>
+  <div class="tabs" id="tabList"></div>
+  <button class="icon-btn new-tab" id="newTab" title="Новая вкладка">＋</button>
+  <div class="window-status"><i></i> Защищённый режим</div>
+</header>
+<nav class="toolbar">
+  <div class="nav-controls"><button class="icon-btn" id="back" title="Назад">‹</button><button class="icon-btn" id="forward" title="Вперёд">›</button><button class="icon-btn" id="reload" title="Обновить">↻</button></div>
+  <div class="address-wrap"><span class="address-lock">⌕</span><input id="address" placeholder="Поиск или введите адрес сайта"><button id="go" class="address-go" title="Перейти">↵</button></div>
+  <button class="tool-pill" id="home">⌂ <span>Главная</span></button>
+  <button class="tool-pill" id="privacy">◈ <span>Защита</span></button>
+  <button class="icon-btn" id="settings" title="Настройки">⚙</button>
+</nav>
+<main>
+<section id="homePage" class="home-page">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="home-content">
+    <div class="welcome-line"><span class="live-dot"></span> ВАШЕ ПРОСТРАНСТВО В ИНТЕРНЕТЕ</div>
+    <div class="hero-title">Открывай <span>больше.</span></div>
+    <p class="hero-subtitle">Твой мир. Твой темп. Твои правила.</p>
+    <div class="hero-search"><span class="search-symbol">⌕</span><input id="homeSearch" placeholder="Что будем искать сегодня?" autocomplete="off"><button id="homeSearchGo">Найти <span>↗</span></button></div>
+    <div class="section-heading"><div><span class="eyebrow">БЫСТРЫЙ ДОСТУП</span><h2>Твои места</h2></div><span class="section-note">Избранное пространство</span></div>
+    <div class="shortcut-grid">
+      <button class="shortcut-card google-card" data-url="https://www.google.com"><span class="shortcut-icon">G</span><span><b>Google</b><small>Поиск и открытия</small></span><i>↗</i></button>
+      <button class="shortcut-card youtube-card" data-url="https://www.youtube.com"><span class="shortcut-icon">▶</span><span><b>YouTube</b><small>Видео и идеи</small></span><i>↗</i></button>
+      <button class="shortcut-card wiki-card" data-url="https://www.wikipedia.org"><span class="shortcut-icon">W</span><span><b>Wikipedia</b><small>Знания без границ</small></span><i>↗</i></button>
+      <button class="shortcut-card github-card" data-url="https://github.com"><span class="shortcut-icon">⌘</span><span><b>GitHub</b><small>Создавай новое</small></span><i>↗</i></button>
+    </div>
+    <div class="widget-grid">
+      <article class="widget clock-widget"><div class="widget-top"><span class="widget-label">СЕЙЧАС</span><span class="widget-glyph">◷</span></div><div class="clock-time" id="clockTime">--:--</div><div class="clock-date" id="clockDate">Загружаем дату…</div></article>
+      <article class="widget focus-widget"><div class="widget-top"><span class="widget-label">ФОКУС ДНЯ</span><span class="widget-glyph">✦</span></div><div class="focus-title">Меньше шума.<br><em>Больше смысла.</em></div><div class="focus-caption">Сосредоточься на том, что важно.</div></article>
+      <article class="widget privacy-widget"><div class="widget-top"><span class="widget-label">ТВОЯ ПРИВАТНОСТЬ</span><span class="privacy-orb">◈</span></div><div class="privacy-state"><span class="live-dot"></span> Защита активна</div><p>Трекеры под контролем, настройки — в твоих руках.</p><button id="privacyWidget" class="widget-link">Настроить защиту <span>→</span></button></article>
+    </div>
+    <footer class="home-footer"><span>◈ ARCFORGE</span><span>Создан для твоего ритма</span><span>PRIVATE BY DESIGN</span></footer>
+  </div>
+</section>
+<webview id="browser" class="hidden" partition="persist:arcforge" src="about:blank" allowpopups></webview>
+<section id="privacyPage" class="panel hidden"><div class="panel-head"><span class="eyebrow">КОНТРОЛЬ И БЕЗОПАСНОСТЬ</span><h1>Приватность</h1><p>Настрой, какие данные браузер разрешает сайтам собирать.</p></div><div class="settings-grid">
+<article class="setting-card"><div class="setting-icon">◈</div><div class="setting-copy"><h3>Блокировка трекеров</h3><p>Останавливает известные рекламные и аналитические трекеры.</p></div><label class="switch"><input id="trackerBlocking" type="checkbox" checked><span></span></label></article>
+<article class="setting-card"><div class="setting-icon">◉</div><div class="setting-copy"><h3>Сторонние cookies</h3><p>Ограничивает cookies от сторонних сайтов.</p></div><label class="switch"><input id="thirdPartyCookies" type="checkbox" checked><span></span></label></article>
+<article class="setting-card"><div class="setting-icon">◎</div><div class="setting-copy"><h3>Сигналы приватности</h3><p>Отправляет Do Not Track и Global Privacy Control.</p></div><label class="switch"><input id="privacySignals" type="checkbox" checked><span></span></label></article>
+<article class="setting-card"><div class="setting-icon">⌫</div><div class="setting-copy"><h3>Очистка при выходе</h3><p>Удалять cookies, хранилища и кэш после закрытия.</p></div><label class="switch"><input id="clearOnExit" type="checkbox"><span></span></label></article>
+</div><div class="panel-bottom"><div><span class="eyebrow">СТАТИСТИКА</span><p id="privacyStatus">Загрузка данных защиты…</p></div><button id="clearData" class="danger-btn">Очистить данные сейчас</button></div></section>
+<section id="settingsPage" class="panel hidden"><div class="panel-head"><span class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</span><h1>Настройки</h1><p>Сделай Arcforge удобным для себя.</p></div><article class="setting-card wide-card"><div class="setting-icon">⌕</div><div class="setting-copy"><h3>Поисковая система</h3><p>Выбери поисковик для адресной строки.</p><select id="searchEngine"><option value="https://www.google.com/search?q=">Google</option><option value="https://www.bing.com/search?q=">Bing</option><option value="https://duckduckgo.com/?q=">DuckDuckGo</option></select></div></article><article class="setting-card wide-card"><div class="setting-icon">▧</div><div class="setting-copy"><h3>Расширения</h3><p>Добавь совместимое распакованное расширение Chromium.</p><button id="loadExtension" class="secondary-btn">＋ Загрузить расширение</button></div></article><article class="setting-card wide-card"><div class="setting-icon">⌁</div><div class="setting-copy"><h3>VPN-подписка</h3><p>Сохрани ключ подписки в зашифрованном виде. Сам VPN-туннель браузер не создаёт.</p><div class="vpn-row"><input id="vpnKey" type="password" placeholder="Ссылка или ключ подписки"><button id="saveVpn" class="secondary-btn">Сохранить</button><button id="clearVpn" class="quiet-btn">Удалить</button></div><p id="vpnStatus" class="inline-status"></p></div></article></section>
+</main><div id="toast"></div></div><script src="renderer.js"></script></body></html>
