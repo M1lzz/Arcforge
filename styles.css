@@ -171,3 +171,19 @@ body,.app-shell,.topbar,.toolbar,.panel,.address-wrap,.hero-search,.shortcut-car
 body[data-theme="light"] .spotify-track-copy strong{color:#263b56}
 body[data-theme="light"] .spotify-widget{background:linear-gradient(105deg,rgba(30,215,96,.10),rgba(255,255,255,.92) 42%);border-color:rgba(30,150,80,.22)}
 @media(max-width:760px){.spotify-widget{grid-template-columns:1fr auto;gap:10px 12px}.spotify-brand{grid-row:auto}.spotify-track{grid-column:1/-1;grid-row:auto}.spotify-controls{grid-column:1;justify-content:flex-start}.spotify-volume{grid-column:1/-1;grid-row:auto}.spotify-connect{grid-column:2;grid-row:3}.spotify-device{grid-column:1/-1;grid-row:auto}}
+
+
+/* Spotify quick panel available on every tab */
+.spotify-toolbar-btn{border-color:rgba(30,215,96,.28);color:#a7e9bc}
+.spotify-toolbar-btn:hover{background:rgba(30,215,96,.12)}
+.spotify-popup{position:fixed;z-index:20;top:128px;right:18px;width:min(360px,calc(100vw - 28px));padding:17px;border:1px solid rgba(30,215,96,.25);border-radius:18px;background:rgba(22,29,39,.97);box-shadow:0 20px 65px #0009,0 0 35px rgba(30,215,96,.08);backdrop-filter:blur(22px);display:flex;flex-direction:column;gap:14px}
+.spotify-popup-head{display:flex;align-items:center;justify-content:space-between;color:#a7b3c8;font-size:11px;letter-spacing:1.5px}
+.spotify-popup-close{width:29px;height:29px;border:1px solid var(--line);border-radius:9px;background:#293244;color:#dce4f2;font-size:20px;line-height:1}
+.spotify-popup-track{min-width:0}
+.spotify-popup-track img{width:68px;height:68px}
+.spotify-popup-controls{justify-content:center}
+.spotify-popup-controls button{height:40px;min-width:44px}
+.spotify-popup-volume{width:100%}
+.spotify-popup-connect{align-self:stretch}
+.spotify-popup-device{white-space:normal;line-height:1.4}
+@media(max-width:760px){.spotify-popup{top:116px;right:10px}.spotify-toolbar-btn{padding:7px 9px}}
