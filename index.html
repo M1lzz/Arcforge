@@ -22,7 +22,16 @@
   <button class="tool-pill" id="privacy">◈ <span>Защита</span></button>
   <button class="tool-pill manta-btn" id="manta" title="Открыть Манта">✦ <span>Манта</span></button>
   <button class="icon-btn" id="settings" title="Настройки">⚙</button>
+  <button class="tool-pill spotify-toolbar-btn" id="spotifyPopupToggle" title="Открыть управление Spotify">♫ <span>Музыка</span></button>
 </nav>
+<section id="spotifyPopup" class="spotify-popup hidden" aria-label="Управление Spotify">
+  <div class="spotify-popup-head"><div><span class="spotify-dot">●</span> <b>SPOTIFY</b></div><button id="spotifyPopupClose" class="spotify-popup-close" title="Закрыть">×</button></div>
+  <div class="spotify-track spotify-popup-track"><img id="popupSpotifyCover" alt="Обложка трека" src="" hidden><div class="spotify-track-copy"><strong id="popupSpotifyTrack">Spotify не подключён</strong><small id="popupSpotifyArtist">Подключи аккаунт в настройках</small></div></div>
+  <div class="spotify-controls spotify-popup-controls"><button id="popupSpotifyPrevious" title="Предыдущий трек">⏮</button><button id="popupSpotifyPlay" class="spotify-play" title="Воспроизвести или поставить на паузу">▶</button><button id="popupSpotifyNext" title="Следующий трек">⏭</button></div>
+  <label class="spotify-volume spotify-popup-volume"><span>Громкость</span><input id="popupSpotifyVolume" type="range" min="0" max="100" value="50"><span id="popupSpotifyVolumeValue">50%</span></label>
+  <button id="popupSpotifyConnect" class="spotify-connect">Подключить</button>
+  <small id="popupSpotifyDevice" class="spotify-device spotify-popup-device">Управление активным устройством Spotify</small>
+</section>
 <main>
 <section id="homePage" class="home-page">
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
