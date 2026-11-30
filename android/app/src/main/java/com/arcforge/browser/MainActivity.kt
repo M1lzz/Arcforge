@@ -73,7 +73,7 @@ class MainActivity : Activity() {
             setPadding(10, 8, 10, 8); setBackgroundColor(Color.WHITE)
         }
         address = EditText(this).apply {
-            hint = "Поиск или адрес сайта"; singleLine = true; textSize = 15f
+            hint = "Поиск или адрес сайта"; setSingleLine(true); textSize = 15f
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             imeOptions = EditorInfo.IME_ACTION_GO
             setPadding(15, 0, 10, 0); background = rounded(pale, 28f)
@@ -96,7 +96,7 @@ class MainActivity : Activity() {
             elevation = 8f
         }
         listOf(
-            "‹" to { goBack() }, "›" to { current()?.goForward() },
+            "‹" to { goBack() }, "›" to { current()?.goForward(); Unit },
             "↻" to { current()?.reload() }, "⌂" to { showHome() },
             "☆" to { saveBookmark() }, "♫" to { openSpotify() }
         ).forEach { (label, action) ->
