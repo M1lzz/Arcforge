@@ -31,6 +31,43 @@ function getRecentSites(){try{const v=JSON.parse(localStorage.getItem('arcforge-
 function renderRecentSites(){const root=$('recentSites');if(!root)return;root.replaceChildren();const items=getRecentSites();if(!items.length){const empty=document.createElement('span');empty.className='recent-empty';empty.textContent='Здесь появятся недавно посещённые сайты';root.append(empty);return;}items.slice(0,5).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='recent-site';const mark=document.createElement('span');mark.className='recent-site-mark';mark.textContent=(item.title||item.host||'?').slice(0,1).toUpperCase();const copy=document.createElement('span');copy.className='recent-site-copy';const name=document.createElement('strong');name.textContent=item.title||item.host;const host=document.createElement('small');host.textContent=item.host;b.append(mark,copy);copy.append(name,host);b.title=item.url;b.onclick=()=>open(item.url);root.append(b);});}
 function rememberRecentSite(raw){try{const u=new URL(raw);if(!['http:','https:'].includes(u.protocol))return;const host=u.hostname.replace(/^www\./,'');const title=host;const list=getRecentSites().filter(x=>x.url!==u.href);list.unshift({url:u.href,host,title,visitedAt:Date.now()});localStorage.setItem('arcforge-recent-sites',JSON.stringify(list.slice(0,8)));renderRecentSites();}catch{}}
 $('clearRecent').onclick=()=>{localStorage.removeItem('arcforge-recent-sites');renderRecentSites();toast('История недавних сайтов очищена')};renderRecentSites();
+ 
+// Global AI assistant overlay — available while any page is open.
+let aiImageData='',aiImageLabel='',aiHistory=[],aiBusy=false;
+function aiAppend(role,text){
+ const root=$('aiMessages');const welcome=root.querySelector('.ai-welcome');if(welcome)welcome.remove();
+ const bubble=document.createElement('div');bubble.className='ai-message '+role;
+ const label=document.createElement('small');label.textContent=role==='user'?'Вы':'Arcforge AI';
+ const body=document.createElement('div');body.className='ai-message-body';body.textContent=text;
+ bubble.append(label,body);root.append(bubble);root.scrollTop=root.scrollHeight;return body;
+}
+function aiSetBusy(value){aiBusy=value;$('aiSend').disabled=value;$('aiSend').textContent=value?'…':'↑';$('aiInput').disabled=value;}
+function aiToggle(force){$('aiAssistant').classList.toggle('hidden',force===undefined?!$('aiAssistant').classList.contains('hidden'):!force);if(!$('aiAssistant').classList.contains('hidden'))$('aiInput').focus();}
+$('aiAssistantToggle').onclick=()=>aiToggle();
+$('aiClose').onclick=()=>aiToggle(false);
+$('openAiChatSettings').onclick=()=>{aiToggle(true);$('settingsPage').classList.add('hidden');$('homePage').classList.add('hidden');$('privacyPage').classList.add('hidden');};
+$('aiClearChat').onclick=()=>{aiHistory=[];$('aiMessages').innerHTML='<div class="ai-welcome"><span>✧</span><b>Новый диалог</b><p>Задай вопрос или прикрепи изображение.</p></div>';aiImageData='';$('aiImagePreview').classList.add('hidden');};
+$('aiAttach').onclick=()=>$('aiImageInput').click();
+$('aiImageInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5*1024*1024){toast('Изображение должно быть меньше 5 МБ');e.target.value='';return;}if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){toast('Поддерживаются PNG, JPG, WEBP и GIF');return;}const reader=new FileReader();reader.onload=()=>{aiImageData=String(reader.result||'');aiImageLabel=file.name;$('aiImageName').textContent=file.name;$('aiImagePreview').classList.remove('hidden');};reader.readAsDataURL(file);e.target.value='';};
+$('aiRemoveImage').onclick=()=>{aiImageData='';aiImageLabel='';$('aiImagePreview').classList.add('hidden');};
+$('aiForm').onsubmit=async e=>{
+ e.preventDefault();if(aiBusy)return;const question=$('aiInput').value.trim();if(!question&&!aiImageData)return;
+ const userText=question||(aiImageData?'Посмотри это изображение и расскажи, что на нём.':'');
+ const userContent=aiImageData?[{type:'text',text:userText},{type:'image_url',image_url:{url:aiImageData}}]:userText;
+ aiAppend('user',userText+(aiImageData?'  [Изображение: '+aiImageLabel+']':''));
+ aiHistory.push({role:'user',content:userContent});if(aiHistory.length>20)aiHistory=aiHistory.slice(-20);
+ $('aiInput').value='';aiImageData='';aiImageLabel='';$('aiImagePreview').classList.add('hidden');aiSetBusy(true);
+ const pending=aiAppend('assistant','Думаю…');
+ try{const result=await window.arcforge.aiChat(aiHistory);if(!result?.ok)throw new Error(result?.error||'Неизвестная ошибка');pending.textContent=result.text;aiHistory.push({role:'assistant',content:result.text});if(aiHistory.length>20)aiHistory=aiHistory.slice(-20);}
+ catch(err){pending.textContent='Не удалось получить ответ: '+err.message;}
+ finally{aiSetBusy(false);$('aiMessages').scrollTop=$('aiMessages').scrollHeight;}
+};
+document.querySelectorAll('[data-ai-prompt]').forEach(b=>b.onclick=()=>{$('aiInput').value=b.dataset.aiPrompt;$('aiInput').focus();});
+async function refreshAiKeyStatus(){try{const status=await window.arcforge.getAiKeyStatus();$('aiKeyStatus').textContent=status.configured?'API-ключ сохранён. Помощник готов к работе.':'API-ключ не добавлен. Вставь его выше.';}catch{$('aiKeyStatus').textContent='Не удалось проверить настройки.';}}
+$('saveAiKey').onclick=async()=>{const value=$('aiApiKey').value.trim();if(!value){toast('Вставь API-ключ OpenAI');return;}const r=await window.arcforge.saveAiKey(value);$('aiKeyStatus').textContent=r.ok?'Ключ сохранён в зашифрованном виде.':r.error;$('aiApiKey').value='';if(r.ok)toast('ИИ-помощник подключён');};
+$('clearAiKey').onclick=async()=>{const r=await window.arcforge.clearAiKey();$('aiKeyStatus').textContent=r.ok?'API-ключ удалён.':'Не удалось удалить ключ.';toast(r.ok?'Ключ удалён':'Ошибка удаления');};
+refreshAiKeyStatus();
+
 function closeTab(i){if(i<0||i>=tabs.length)return;const wasActive=i===active;closedTabs.push({...tabs[i]});if(closedTabs.length>10)closedTabs.shift();tabs.splice(i,1);if(!tabs.length){newTab();return;}if(i<active)active--;else if(wasActive)active=Math.min(i,tabs.length-1);activate(active);saveTabs()}
 function activate(i){if(i<0||i>=tabs.length)return;active=i;renderTabs();saveTabs();const t=tabs[i];if(t.url){$('homePage').classList.add('hidden');$('privacyPage').classList.add('hidden');$('settingsPage').classList.add('hidden');browser.classList.remove('hidden');if(browser.getURL()!==t.url)browser.src=t.url;$('address').value=t.url}else{browser.classList.add('hidden');$('homePage').classList.remove('hidden');$('privacyPage').classList.add('hidden');$('settingsPage').classList.add('hidden');$('address').value=''}}
 function open(v){const u=urlFor(v);if(!u)return;if(!tabs.length)tabs.push({});tabs[active].url=u;tabs[active].title=u.replace(/^https?:\/\//,'').split('/')[0];activate(active);saveTabs()}
