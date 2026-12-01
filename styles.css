@@ -316,3 +316,20 @@ body[data-theme="light"] .vpn-row input{
 .bookmark-remove{width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
 .bookmark-remove:hover{background:rgba(220,70,90,.12);color:#e46b7b}
 @media(max-width:760px){.bookmark-actions{gap:4px}.bookmark-actions button{padding:6px 7px}}
+
+/* Personal task list */
+.tasks-widget{grid-column:1/-1;display:flex;flex-direction:column;gap:11px}
+.task-count{font-size:10px;color:var(--muted)}
+.task-form{display:flex;gap:8px}
+.task-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--surface2);color:var(--text);font:500 12px 'DM Sans',sans-serif;outline:none}
+.task-form input:focus{border-color:var(--accent)}
+.task-form button{width:42px;border:0;border-radius:11px;background:var(--accent);color:white;font-size:21px;cursor:pointer}
+.task-list{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto}
+.task-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font-size:12px}
+.task-row input{accent-color:var(--accent)}
+.task-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.task-row.is-done span{text-decoration:line-through;color:var(--muted)}
+.task-row button{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+.task-footer{display:flex;gap:12px;flex-wrap:wrap}
+.task-footer button{border:0;background:transparent;color:var(--muted);font-size:10px;cursor:pointer}
+.task-footer button:hover{color:var(--accent)}
