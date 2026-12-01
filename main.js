@@ -109,3 +109,35 @@ ipcMain.handle('spotify:connect',async()=>{if(!spotifyClientId)return{ok:false,e
 ipcMain.handle('spotify:status',async()=>{if(!spotifyTokens?.access_token)return{connected:false,clientId:spotifyClientId};try{const data=await spotifyApi('/me/player');if(!data)return{connected:true,playing:false,clientId:spotifyClientId};const item=data.item;return{connected:true,playing:!!data.is_playing,volume:data.device?.volume_percent??50,device:data.device?.name||'',track:item?{name:item.name,artists:(item.artists||[]).map(x=>x.name).join(', '),album:item.album?.name||'',image:item.album?.images?.[0]?.url||'',duration:item.duration_ms||0,progress:data.progress_ms||0}:null,clientId:spotifyClientId};}catch(err){return{connected:!!spotifyTokens?.access_token,error:err.message,clientId:spotifyClientId};}});
 ipcMain.handle('spotify:command',async(_e,command,value)=>{const map={play:['/me/player/play','PUT'],pause:['/me/player/pause','PUT'],next:['/me/player/next','POST'],previous:['/me/player/previous','POST']};if(command==='volume'){const n=Math.max(0,Math.min(100,Math.round(Number(value))));await spotifyApi('/me/player/volume?volume_percent='+n,'PUT');return{ok:true};}const entry=map[command];if(!entry)return{ok:false,error:'Неизвестная команда'};await spotifyApi(entry[0],entry[1]);return{ok:true};});
 ipcMain.handle('spotify:disconnect',async()=>{spotifyTokens=null;try{if(fs.existsSync(spotifyTokenPath()))fs.unlinkSync(spotifyTokenPath());}catch{}return{ok:true};});
+// Arcforge AI assistant — API key encrypted with the OS secure storage.
+const aiKeyPath=()=>path.join(app.getPath('userData'),'openai-api-key.enc');
+function readAiKey(){try{if(!safeStorage.isEncryptionAvailable()||!fs.existsSync(aiKeyPath()))return '';return safeStorage.decryptString(fs.readFileSync(aiKeyPath()));}catch{return '';}}
+ipcMain.handle('ai:save-key',async(_e,value)=>{const key=String(value||'').trim();if(!/^sk-[A-Za-z0-9_-]{20,}$/.test(key))return{ok:false,error:'Проверь API-ключ OpenAI'};if(!safeStorage.isEncryptionAvailable())return{ok:false,error:'Системное шифрование недоступно'};try{fs.writeFileSync(aiKeyPath(),safeStorage.encryptString(key),{mode:0o600});return{ok:true};}catch{return{ok:false,error:'Не удалось сохранить ключ'};}});
+ipcMain.handle('ai:key-status',async()=>({configured:!!readAiKey()}));
+ipcMain.handle('ai:clear-key',async()=>{try{if(fs.existsSync(aiKeyPath()))fs.unlinkSync(aiKeyPath());return{ok:true};}catch{return{ok:false};}});
+ipcMain.handle('ai:chat',async(_e,messages)=>{
+ const key=readAiKey();if(!key)return{ok:false,error:'Сначала добавь API-ключ OpenAI в настройках'};
+ if(!Array.isArray(messages)||!messages.length||messages.length>24)return{ok:false,error:'Некорректная история диалога'};
+ const safe=[];
+ for(const m of messages){
+  if(!m||!['user','assistant'].includes(m.role))continue;
+  if(typeof m.content==='string'){safe.push({role:m.role,content:m.content.slice(0,12000)});continue;}
+  if(Array.isArray(m.content)){
+   const parts=[];
+   for(const p of m.content){
+    if(p?.type==='text'&&typeof p.text==='string')parts.push({type:'text',text:p.text.slice(0,12000)});
+    else if(p?.type==='image_url'&&typeof p.image_url?.url==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(p.image_url.url)&&p.image_url.url.length<8*1024*1024)parts.push({type:'image_url',image_url:{url:p.image_url.url}});
+   }
+   if(parts.length)safe.push({role:m.role,content:parts});
+  }
+ }
+ if(!safe.length)return{ok:false,error:'Напиши вопрос или прикрепи изображение'};
+ try{
+  const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'system',content:'Ты — ИИ-помощник браузера Arcforge. Отвечай на русском, если пользователь пишет по-русски. Помогай с вопросами, объясняй понятно и анализируй приложенные изображения. Если на изображении текст, прочитай его; если данных недостаточно, честно скажи об этом. Не утверждай, что можешь управлять браузером или интернетом, если этого не делал.'},...safe],max_tokens:1200,temperature:0.7})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)return{ok:false,error:data?.error?.message||('Ошибка OpenAI API: '+response.status)};
+  const answer=data?.choices?.[0]?.message?.content;
+  return{ok:true,text:typeof answer==='string'?answer:'Не удалось получить текстовый ответ'};
+ }catch(err){return{ok:false,error:err.message||'Не удалось связаться с OpenAI'};}
+});
+
