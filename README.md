@@ -51,6 +51,11 @@ The Android project is in the `android/` directory and is built with Gradle. Git
 ## Features
 
 - Tabbed browsing with Chromium webviews
+- Restore the previous tab session after restarting the browser
+- Keyboard shortcuts: `Ctrl+T` (new tab), `Ctrl+W` (close tab), `Ctrl+Shift+T` (reopen closed tab), `Ctrl+L` (focus address bar), `Ctrl+R` (reload), `Ctrl+Tab` / `Ctrl+Shift+Tab` (switch tabs), and `Alt+Left` / `Alt+Right` (back / forward)
+- Quick notes on the start page, saved locally on the device
+- Custom themes, wallpapers, accent colors, widgets, and shortcut links
+- Optional Spotify playback controls (requires Spotify setup; playback features may require Premium)
 - Tracker request filtering
 - Third-party cookie restrictions
 - Do Not Track and Global Privacy Control request signals
