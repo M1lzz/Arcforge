@@ -18,7 +18,7 @@
 <nav class="toolbar">
   <div class="nav-controls"><button class="icon-btn" id="back" title="Назад · Alt+←">‹</button><button class="icon-btn" id="forward" title="Вперёд · Alt+→">›</button><button class="icon-btn" id="reload" title="Обновить · Ctrl+R">↻</button></div>
   <div class="address-wrap"><span class="address-lock">⌕</span><input id="address" title="Адресная строка · Ctrl+L" placeholder="Поиск или введите адрес сайта"><button id="go" class="address-go" title="Перейти">↵</button></div>
-  <button class="tool-pill" id="home">⌂ <span>Главная</span></button>
+  <button class="tool-pill" id="home">⌂ <span>Главная</span></button><button class="tool-pill" id="bookmarkCurrent" title="Добавить текущую страницу в закладки · Ctrl+D">☆ <span>В закладки</span></button>
   <button class="tool-pill" id="privacy">◈ <span>Защита</span></button>
   <button class="tool-pill manta-btn" id="manta" title="Открыть Манта">✦ <span>Манта</span></button>
   <button class="icon-btn" id="settings" title="Настройки">⚙</button>
@@ -55,6 +55,7 @@
       <button class="shortcut-card wiki-card" data-url="https://www.wikipedia.org"><span class="shortcut-icon">W</span><span><b>Wikipedia</b><small>Знания без границ</small></span><i>↗</i></button>
       <button class="shortcut-card github-card" data-url="https://github.com"><span class="shortcut-icon">⌘</span><span><b>GitHub</b><small>Создавай новое</small></span><i>↗</i></button>
     </div>
+    <article class="widget bookmarks-widget"><div class="widget-top"><span class="widget-label">ЗАКЛАДКИ</span><div class="bookmark-actions"><button id="addBookmark" type="button">＋ Добавить</button><button id="exportBookmarks" type="button">Экспорт</button><button id="importBookmarks" type="button">Импорт</button><input id="bookmarkImportFile" type="file" accept="application/json,.json" hidden></div></div><div class="bookmark-filters"><button class="bookmark-filter active" data-folder="Все">Все</button><button class="bookmark-filter" data-folder="Учёба">Учёба</button><button class="bookmark-filter" data-folder="Работа">Работа</button><button class="bookmark-filter" data-folder="Личное">Личное</button></div><div id="bookmarksList" class="bookmarks-list"><span class="recent-empty">Сохраняй любимые сайты здесь</span></div></article>
     <div class="widget-grid">
       <article class="widget clock-widget"><div class="widget-top"><span class="widget-label">СЕЙЧАС</span><span class="widget-glyph">◷</span></div><div class="clock-time" id="clockTime">--:--</div><div class="clock-date" id="clockDate">Загружаем дату…</div></article>
       <article class="widget focus-widget"><div class="widget-top"><span class="widget-label">ФОКУС ДНЯ</span><span class="widget-glyph">✦</span></div><div class="focus-title">Меньше шума.<br><em>Больше смысла.</em></div><div class="focus-caption">Сосредоточься на том, что важно.</div><div class="focus-timer"><strong id="focusTimer">25:00</strong><span id="focusTimerState">Готов к работе</span></div><div class="focus-controls"><button id="focusStart" type="button">Начать</button><button id="focusReset" type="button" title="Сбросить таймер">↺</button></div></article>
