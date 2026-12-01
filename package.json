@@ -27,7 +27,8 @@
       "!release/**",
       "!.git/**",
       "!*.zip",
-      "!build/**"
+      "!build/**",
+      "!ai-runtime/**"
     ],
     "asar": true,
     "win": {
@@ -59,6 +60,15 @@
       ],
       "displayLanguageSelector": false
     },
-    "publish": null
+    "publish": null,
+    "extraResources": [
+      {
+        "from": "ai-runtime",
+        "to": "ai-runtime",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
   }
 }
