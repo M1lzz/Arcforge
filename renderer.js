@@ -42,7 +42,7 @@ function aiAppend(role,text){
  bubble.append(label,body);root.append(bubble);root.scrollTop=root.scrollHeight;return body;
 }
 function aiSetBusy(value){aiBusy=value;$('aiSend').disabled=value;$('aiSend').textContent=value?'…':'↑';$('aiInput').disabled=value;}
-function aiToggle(force){$('aiAssistant').classList.toggle('hidden',force===undefined?!$('aiAssistant').classList.contains('hidden'):!force);if(!$('aiAssistant').classList.contains('hidden'))$('aiInput').focus();}
+function aiToggle(force){$('aiAssistant').classList.toggle('hidden',force===undefined?!$('aiAssistant').classList.contains('hidden'):!force);if(!$('aiAssistant').classList.contains('hidden')){$('aiInput').focus();startAiEngine();}}
 $('aiAssistantToggle').onclick=()=>aiToggle();
 $('aiClose').onclick=()=>aiToggle(false);
 $('openAiChatSettings').onclick=()=>{aiToggle(true);$('settingsPage').classList.add('hidden');$('homePage').classList.add('hidden');$('privacyPage').classList.add('hidden');};
@@ -63,11 +63,14 @@ $('aiForm').onsubmit=async e=>{
  finally{aiSetBusy(false);$('aiMessages').scrollTop=$('aiMessages').scrollHeight;}
 };
 document.querySelectorAll('[data-ai-prompt]').forEach(b=>b.onclick=()=>{$('aiInput').value=b.dataset.aiPrompt;$('aiInput').focus();});
-async function refreshAiKeyStatus(){try{const status=await window.arcforge.getAiKeyStatus();$('aiKeyStatus').textContent=status.configured?'API-ключ сохранён. Помощник готов к работе.':'API-ключ не добавлен. Вставь его выше.';}catch{$('aiKeyStatus').textContent='Не удалось проверить настройки.';}}
-$('getAiKey').onclick=()=>window.arcforge.openExternal('https://platform.openai.com/api-keys');
-$('saveAiKey').onclick=async()=>{const value=$('aiApiKey').value.trim();if(!value){toast('Вставь API-ключ OpenAI');return;}const r=await window.arcforge.saveAiKey(value);$('aiKeyStatus').textContent=r.ok?'Ключ сохранён в зашифрованном виде.':r.error;$('aiApiKey').value='';if(r.ok)toast('ИИ-помощник подключён');};
-$('clearAiKey').onclick=async()=>{const r=await window.arcforge.clearAiKey();$('aiKeyStatus').textContent=r.ok?'API-ключ удалён.':'Не удалось удалить ключ.';toast(r.ok?'Ключ удалён':'Ошибка удаления');};
-refreshAiKeyStatus();
+async function startAiEngine(){
+ $('aiKeyStatus').textContent='Запускаем локальную модель…';
+ try{const result=await window.arcforge.startAi();if(!result?.ok)throw new Error(result?.error||'Не удалось запустить ИИ');$('aiKeyStatus').textContent='Локальный ИИ запускается. При первом старте скачивается модель около 3,5 ГБ.';}
+ catch(err){$('aiKeyStatus').textContent=err.message;}
+}
+$('startAiModel').onclick=()=>startAiEngine();
+window.arcforge.onAiProgress(message=>{$('aiKeyStatus').textContent=message;$('aiEngineStatus').textContent=message;});
+
 
 function closeTab(i){if(i<0||i>=tabs.length)return;const wasActive=i===active;closedTabs.push({...tabs[i]});if(closedTabs.length>10)closedTabs.shift();tabs.splice(i,1);if(!tabs.length){newTab();return;}if(i<active)active--;else if(wasActive)active=Math.min(i,tabs.length-1);activate(active);saveTabs()}
 function activate(i){if(i<0||i>=tabs.length)return;active=i;renderTabs();saveTabs();const t=tabs[i];if(t.url){$('homePage').classList.add('hidden');$('privacyPage').classList.add('hidden');$('settingsPage').classList.add('hidden');browser.classList.remove('hidden');if(browser.getURL()!==t.url)browser.src=t.url;$('address').value=t.url}else{browser.classList.add('hidden');$('homePage').classList.remove('hidden');$('privacyPage').classList.add('hidden');$('settingsPage').classList.add('hidden');$('address').value=''}}
