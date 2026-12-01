@@ -13,7 +13,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build bundled local AI engine\n        shell: pwsh\n        run: |\n          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git llama.cpp\n          cmake -S llama.cpp -B llama.cpp/build -DLLAMA_BUILD_SERVER=ON -DGGML_NATIVE=OFF -DLLAMA_OPENSSL=ON\n          cmake --build llama.cpp/build --config Release --target llama-server --parallel 4\n          $server = Get-ChildItem -Path llama.cpp/build -Filter llama-server.exe -Recurse | Select-Object -First 1\n          if (-not $server) { throw 'llama-server.exe was not produced' }\n          New-Item -ItemType Directory -Force -Path ai-runtime | Out-Null\n          Copy-Item -Path (Join-Path $server.Directory.FullName '*') -Destination ai-runtime -Recurse -Force\n          if (-not (Test-Path ai-runtime/llama-server.exe)) { throw 'Local AI engine copy failed' }\n      - name: Check JavaScript syntax
+      - name: Build bundled local AI engine
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git llama.cpp
+          cmake -S llama.cpp -B llama.cpp/build -DLLAMA_BUILD_SERVER=ON -DGGML_NATIVE=OFF -DLLAMA_OPENSSL=ON
+          cmake --build llama.cpp/build --config Release --target llama-server --parallel 4
+          $server = Get-ChildItem -Path llama.cpp/build -Filter llama-server.exe -Recurse | Select-Object -First 1
+          if (-not $server) { throw 'llama-server.exe was not produced' }
+          New-Item -ItemType Directory -Force -Path ai-runtime | Out-Null
+          Copy-Item -Path (Join-Path $server.Directory.FullName '*') -Destination ai-runtime -Recurse -Force
+          if (-not (Test-Path ai-runtime/llama-server.exe)) { throw 'Local AI engine copy failed' }
+      - name: Check JavaScript syntax
         run: |
           node --check main.js
           node --check preload.js
