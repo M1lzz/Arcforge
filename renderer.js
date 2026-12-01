@@ -64,6 +64,7 @@ $('aiForm').onsubmit=async e=>{
 };
 document.querySelectorAll('[data-ai-prompt]').forEach(b=>b.onclick=()=>{$('aiInput').value=b.dataset.aiPrompt;$('aiInput').focus();});
 async function refreshAiKeyStatus(){try{const status=await window.arcforge.getAiKeyStatus();$('aiKeyStatus').textContent=status.configured?'API-ключ сохранён. Помощник готов к работе.':'API-ключ не добавлен. Вставь его выше.';}catch{$('aiKeyStatus').textContent='Не удалось проверить настройки.';}}
+$('getAiKey').onclick=()=>window.arcforge.openExternal('https://platform.openai.com/api-keys');
 $('saveAiKey').onclick=async()=>{const value=$('aiApiKey').value.trim();if(!value){toast('Вставь API-ключ OpenAI');return;}const r=await window.arcforge.saveAiKey(value);$('aiKeyStatus').textContent=r.ok?'Ключ сохранён в зашифрованном виде.':r.error;$('aiApiKey').value='';if(r.ok)toast('ИИ-помощник подключён');};
 $('clearAiKey').onclick=async()=>{const r=await window.arcforge.clearAiKey();$('aiKeyStatus').textContent=r.ok?'API-ключ удалён.':'Не удалось удалить ключ.';toast(r.ok?'Ключ удалён':'Ошибка удаления');};
 refreshAiKeyStatus();
